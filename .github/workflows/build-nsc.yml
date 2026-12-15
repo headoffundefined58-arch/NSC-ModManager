@@ -27,10 +27,24 @@ jobs:
         working-directory: NSC-ModManager
         run: dotnet restore NSC-ModManager.csproj
 
-      - name: Exclude incompatible NUS3BANK editor
+      - name: Stub incompatible NUS3BANK editor
         shell: bash
         working-directory: NSC-ModManager
-        run: rm -f ViewModel/NUS3BANKViewModel.cs View/NUS3BANKView.xaml View/NUS3BANKView.xaml.cs
+        run: |
+          rm -f View/NUS3BANKView.xaml View/NUS3BANKView.xaml.cs
+          cat > ViewModel/NUS3BANKViewModel.cs <<'EOF'
+          namespace NSC_ModManager.ViewModel
+          {
+              public sealed class NUS3BANKViewModel
+              {
+                  public sealed class DummyBinf { public int FileID { get; set; } }
+                  public sealed class DummyNus3bank { public DummyBinf BINF_DATA { get; } = new DummyBinf(); }
+                  public DummyNus3bank NUS3BANK_FILE { get; } = new DummyNus3bank();
+                  public void OpenFile(string path) { }
+                  public void SaveFile() { }
+              }
+          }
+          EOF
 
       - name: Build (Release, no PDB)
         working-directory: NSC-ModManager
