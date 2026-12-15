@@ -54,4 +54,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NSC_ModManager_fixed
-          path: NSC-ModManager/bin/Release/net10.0-windows10.0.26100.0/NSC_ModManager.dll
+          path: NSC-ModManager/bin/**/NSC_ModManager.dll
