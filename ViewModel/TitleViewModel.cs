@@ -2481,9 +2481,14 @@ namespace NSC_ModManager.ViewModel
                         {
                             PlayerIconModel playerIconEntry = (PlayerIconModel)playerIcon_mod.playerIconList[i].Clone();
                             playerIconEntry.CharacodeID = mod_characodeID;
-                            if (!CharselLoadedIconsList.Contains(playerIconEntry.BaseIcon) && !CharselIconNamesList.Contains(playerIconEntry.BaseIcon))
+                            string iconName = playerIconEntry.BaseIcon;
+                            if (string.IsNullOrWhiteSpace(iconName))
+                                iconName = mod_characode.Replace("_", "");
+                            if (!string.IsNullOrWhiteSpace(iconName)
+                                && !CharselLoadedIconsList.Contains(iconName)
+                                && !CharselIconNamesList.Contains(iconName))
                             {
-                                CharselIconNamesList.Add(playerIconEntry.BaseIcon);
+                                CharselIconNamesList.Add(iconName);
                             }
                             playerIcon_vanilla.playerIconList.Add(playerIconEntry);
                         }
@@ -3604,9 +3609,14 @@ namespace NSC_ModManager.ViewModel
                         PlayerIconModel playerIconEntry = (PlayerIconModel)playerIcon_mod.playerIconList[0].Clone();
                         playerIconEntry.CharacodeID = mod_characodeID;
                         playerIconEntry.CostumeID = costume_index;
-                        if (!CharselLoadedIconsList.Contains(playerIconEntry.BaseIcon) && !CharselIconNamesList.Contains(playerIconEntry.BaseIcon))
+                        string iconName = playerIconEntry.BaseIcon;
+                        if (string.IsNullOrWhiteSpace(iconName))
+                            iconName = mod_characode.Replace("_", "");
+                        if (!string.IsNullOrWhiteSpace(iconName)
+                            && !CharselLoadedIconsList.Contains(iconName)
+                            && !CharselIconNamesList.Contains(iconName))
                         {
-                            CharselIconNamesList.Add(playerIconEntry.BaseIcon);
+                            CharselIconNamesList.Add(iconName);
                         }
                         playerIcon_vanilla.playerIconList.Add(playerIconEntry);
                     }
@@ -5480,9 +5490,14 @@ namespace NSC_ModManager.ViewModel
                         {
                             PlayerIconModel playerIconEntry = (PlayerIconModel)playerIcon_mod.playerIconList[i].Clone();
                             playerIconEntry.CharacodeID = mod_characodeID;
-                            if (!CharselLoadedIconsList.Contains(playerIconEntry.BaseIcon) && !CharselIconNamesList.Contains(playerIconEntry.BaseIcon))
+                            string iconName = playerIconEntry.BaseIcon;
+                            if (string.IsNullOrWhiteSpace(iconName))
+                                iconName = mod_characode.Replace("_", "");
+                            if (!string.IsNullOrWhiteSpace(iconName)
+                                && !CharselLoadedIconsList.Contains(iconName)
+                                && !CharselIconNamesList.Contains(iconName))
                             {
-                                CharselIconNamesList.Add(playerIconEntry.BaseIcon);
+                                CharselIconNamesList.Add(iconName);
                             }
                             playerIcon_vanilla.playerIconList.Add(playerIconEntry);
                         }
@@ -6620,9 +6635,14 @@ namespace NSC_ModManager.ViewModel
                         PlayerIconModel playerIconEntry = (PlayerIconModel)playerIcon_mod.playerIconList[0].Clone();
                         playerIconEntry.CharacodeID = mod_characodeID;
                         playerIconEntry.CostumeID = costume_index;
-                        if (!CharselLoadedIconsList.Contains(playerIconEntry.BaseIcon) && !CharselIconNamesList.Contains(playerIconEntry.BaseIcon))
+                        string iconName = playerIconEntry.BaseIcon;
+                        if (string.IsNullOrWhiteSpace(iconName))
+                            iconName = mod_characode.Replace("_", "");
+                        if (!string.IsNullOrWhiteSpace(iconName)
+                            && !CharselLoadedIconsList.Contains(iconName)
+                            && !CharselIconNamesList.Contains(iconName))
                         {
-                            CharselIconNamesList.Add(playerIconEntry.BaseIcon);
+                            CharselIconNamesList.Add(iconName);
                         }
                         playerIcon_vanilla.playerIconList.Add(playerIconEntry);
                     }
