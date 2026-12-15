@@ -1,4 +1,4 @@
-﻿using NSC_ModManager.Model;
+using NSC_ModManager.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -413,7 +413,7 @@ namespace NSC_ModManager.ViewModel {
                     addSize += playerIconList[x].AwakeIcon.Length + 1;
                 }
                 nameIcon_pointer.Add(fileBytes36.Length);
-                if (playerIconList[x].BaseIcon != "" && playerIconList[x].BaseIcon is not null) {
+                if (playerIconList[x].PlayerIconName != "" && playerIconList[x].PlayerIconName is not null) {
                     fileBytes36 = BinaryReader.b_AddBytes(fileBytes36, Encoding.ASCII.GetBytes(playerIconList[x].PlayerIconName));
                     fileBytes36 = BinaryReader.b_AddBytes(fileBytes36, new byte[1]);
                     int newPointer3 = nameIcon_pointer[x] - startPtr - x * 0x28 - 0x18;
