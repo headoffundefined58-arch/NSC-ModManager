@@ -27,6 +27,11 @@ jobs:
         working-directory: NSC-ModManager
         run: dotnet restore NSC-ModManager.csproj
 
+      - name: Exclude incompatible NUS3BANK editor
+        shell: bash
+        working-directory: NSC-ModManager
+        run: rm -f ViewModel/NUS3BANKViewModel.cs View/NUS3BANKView.xaml View/NUS3BANKView.xaml.cs
+
       - name: Build (Release, no PDB)
         working-directory: NSC-ModManager
         run: dotnet build NSC-ModManager.csproj -c Release -p:DebugType=none -p:DebugSymbols=false --no-restore
