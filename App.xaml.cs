@@ -1,4 +1,4 @@
-﻿using ModernWpf;
+using ModernWpf;
 using NodeNetwork;
 using System;
 using System.Collections.Generic;
@@ -121,37 +121,11 @@ namespace NSC_ModManager
 
         private void App_Startup(object sender, StartupEventArgs e)
         {
-            const string requiredDll = "MSVCP100.dll";
-            const string installerName = "vcredist_x86.exe";
-
-            // Проверяем наличие DLL
-            if (!IsDllPresent(requiredDll))
-            {
-                // Попробовать тихо запустить bundled installer (если он рядом)
-                bool installerRun = TryRunBundledInstaller(installerName);
-
-                // После установки проверяем снова
-                if (!IsDllPresent(requiredDll))
-                {
-                    string msg;
-                    if (installerRun)
-                    {
-                        msg = "Microsoft Visual C++ 2010 Redistributable was run, but the required library MSVCP100.dll was not found.\n\nInstall the Redistributable manually or place a correct vcredist_x86.exe next to the application.";
-                    } else
-                    {
-                        msg = "Microsoft Visual C++ 2010 Redistributable (x86) is required. Place \"vcredist_x86.exe\" in the application folder or install it manually and restart the program.";
-                    }
-
-
-                    ModernWpf.MessageBox.Show(msg, "Missing drivers", MessageBoxButton.OK, MessageBoxImage.Error);
-                    // Завершаем приложение
-                    Current?.Shutdown();
-                    return;
-                }
-            }
-
-            // Всё в порядке — продолжаем инициализацию
             NNViewRegistrar.RegisterSplat();
+            NSC_ModManager.Properties.Settings.Default.RootGameNSCFolder = @"E:\NARUTO X BORUTO";
+            NSC_ModManager.Properties.Settings.Default.ModManagerFolder = @"E:\MO2（2.5.2）\NARUTO X BORUTO\mods";
+            NSC_ModManager.Properties.Settings.Default.Save();
+            new NSC_ModManager.View.CharacterRosterEditorView(null).Show();
         }
     }
 }
