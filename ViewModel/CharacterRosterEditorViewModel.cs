@@ -594,7 +594,7 @@ namespace NSC_ModManager.ViewModel
             CharacterSelectParamBase.CharacterSelectParamList = CharacterFullList;
             CharacterSelectParamBase.SaveFileAs(AppDomain.CurrentDomain.BaseDirectory.ToString() + "\\ParamFiles\\NSC\\characterSelectParam.xfbin");
 
-            TitleVM?.RefreshModList();
+            TitleVM.RefreshModList();
             ModernWpf.MessageBox.Show("Roster was saved!");
         }
 
