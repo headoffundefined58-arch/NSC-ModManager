@@ -1,4 +1,4 @@
-﻿using DynamicData;
+using DynamicData;
 using NSC_ModManager.Model;
 using NSC_ModManager.Properties;
 using NSC_Toolbox.ViewModel;
@@ -594,7 +594,7 @@ namespace NSC_ModManager.ViewModel
             CharacterSelectParamBase.CharacterSelectParamList = CharacterFullList;
             CharacterSelectParamBase.SaveFileAs(AppDomain.CurrentDomain.BaseDirectory.ToString() + "\\ParamFiles\\NSC\\characterSelectParam.xfbin");
 
-            TitleVM.RefreshModList();
+            TitleVM?.RefreshModList();
             ModernWpf.MessageBox.Show("Roster was saved!");
         }
 
