@@ -50,17 +50,17 @@ jobs:
         working-directory: NSC-ModManager
         run: dotnet build NSC-ModManager.csproj -c Release -p:DebugType=none -p:DebugSymbols=false --no-restore
 
-      - name: Zip full output
+      - name: Upload exe + dll to release
         shell: pwsh
         working-directory: NSC-ModManager
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $exe = Get-ChildItem -Path bin -Recurse -Filter NSC_ModManager.exe | Where-Object { $_.FullName -notlike '*ref*' } | Select-Object -First 1
-          if ($null -eq $exe) { throw "NSC_ModManager.exe not found" }
-          Write-Host "EXE: $($exe.FullName)"
-          Compress-Archive -Path "$($exe.Directory.FullName)/*" -DestinationPath ../roster-editor.zip -Force
-
-      - name: Upload standalone editor
-        uses: actions/upload-artifact@v4
-        with:
-          name: roster_editor_standalone
-          path: roster-editor.zip
+          $dll = Get-ChildItem -Path $exe.Directory -Filter NSC_ModManager.dll | Select-Object -First 1
+          if ($null -eq $exe -or $null -eq $dll) { throw "exe/dll not found" }
+          gh release upload ci-latest $exe.FullName --clobber
+          gh release upload ci-latest $dll.FullName --clobber
+          gh release upload ci-latest "$($exe.Directory.FullName)/NSC_ModManager.runtimeconfig.json" --clobber
+          gh release upload ci-latest "$($exe.Directory.FullName)/NSC_ModManager.deps.json" --clobber
+          gh release upload ci-latest "$($exe.Directory.FullName)/NSC_ModManager.dll.config" --clobber
