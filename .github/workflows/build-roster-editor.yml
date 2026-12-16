@@ -1,0 +1,64 @@
+name: Build Standalone Roster Editor
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - name: Checkout NSC-ModManager
+        uses: actions/checkout@v4
+        with:
+          path: NSC-ModManager
+
+      - name: Checkout XFBIN_LIB
+        uses: actions/checkout@v4
+        with:
+          repository: headoffundefined58-arch/XFBIN_LIB
+          path: XFBIN_LIB
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        working-directory: NSC-ModManager
+        run: dotnet restore NSC-ModManager.csproj
+
+      - name: Stub incompatible NUS3BANK editor
+        shell: bash
+        working-directory: NSC-ModManager
+        run: |
+          rm -f View/NUS3BANKView.xaml View/NUS3BANKView.xaml.cs
+          cat > ViewModel/NUS3BANKViewModel.cs <<'EOF'
+          namespace NSC_ModManager.ViewModel
+          {
+              public sealed class NUS3BANKViewModel
+              {
+                  public sealed class DummyBinf { public int FileID { get; set; } }
+                  public sealed class DummyNus3bank { public DummyBinf BINF_DATA { get; } = new DummyBinf(); }
+                  public DummyNus3bank NUS3BANK_FILE { get; } = new DummyNus3bank();
+                  public void OpenFile(string path) { }
+                  public void SaveFile() { }
+              }
+          }
+          EOF
+
+      - name: Build (Release, no PDB)
+        working-directory: NSC-ModManager
+        run: dotnet build NSC-ModManager.csproj -c Release -p:DebugType=none -p:DebugSymbols=false --no-restore
+
+      - name: Zip full output
+        shell: pwsh
+        working-directory: NSC-ModManager
+        run: |
+          $out = Get-ChildItem -Path bin/Release -Directory | Where-Object { $_.Name -like 'net10*' } | Select-Object -First 1
+          Compress-Archive -Path "$($out.FullName)/*" -DestinationPath ../roster-editor.zip -Force
+
+      - name: Upload standalone editor
+        uses: actions/upload-artifact@v4
+        with:
+          name: roster_editor_standalone
+          path: roster-editor.zip
