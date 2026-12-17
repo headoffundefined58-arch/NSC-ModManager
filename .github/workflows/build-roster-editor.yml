@@ -1,0 +1,128 @@
+name: Build Roster Editor Standalone
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Assemble standalone editor project
+        shell: bash
+        working-directory: src
+        run: |
+          mkdir -p RosterEditor
+          cp -r View ViewModel Model Properties Resources obj RosterEditor/ 2>/dev/null || true
+          cp App.xaml NSC-ModManager.csproj app.manifest white_MM.ico MinimumRecommendedRules.ruleset RosterEditor/ 2>/dev/null || true
+          cp XFBIN_LIB.dll RosterEditor/ 2>/dev/null || true
+          # Remove incompatible NUS3BANK editor
+          rm -f RosterEditor/View/NUS3BANKView.xaml RosterEditor/View/NUS3BANKView.xaml.cs
+          cat > RosterEditor/ViewModel/NUS3BANKViewModel.cs <<'EOF'
+          namespace NSC_ModManager.ViewModel
+          {
+              public sealed class NUS3BANKViewModel
+              {
+                  public sealed class DummyBinf { public int FileID { get; set; } }
+                  public sealed class DummyNus3bank { public DummyBinf BINF_DATA { get; } = new DummyBinf(); }
+                  public DummyNus3bank NUS3BANK_FILE { get; } = new DummyNus3bank();
+                  public void OpenFile(string path) { }
+                  public void SaveFile() { }
+              }
+          }
+          EOF
+          # Standalone App.xaml: no StartupUri (we create window in OnStartup with VM)
+          cat > RosterEditor/App.xaml <<'EOF'
+          <Application x:Class="NSC_ModManager.App"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:ui="http://schemas.modernwpf.com/2019"
+                       xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+                       xmlns:xcdg="http://schemas.xceed.com/wpf/xaml/datagrid">
+              <Application.Resources>
+                  <ResourceDictionary>
+                      <FontFamily x:Key="NarutoFont">Resources/Fonts/#CC2 RocknRoll Latin DB</FontFamily>
+                      <ResourceDictionary.MergedDictionaries>
+                          <ui:ThemeResources RequestedTheme="Dark"/>
+                          <ui:XamlControlsResources />
+                          <ResourceDictionary Source="Resources/Styles/LightStyle.xaml" />
+                          <ResourceDictionary Source="Resources/Localization/lang.xaml" />
+                      </ResourceDictionary.MergedDictionaries>
+                  </ResourceDictionary>
+              </Application.Resources>
+          </Application>
+          EOF
+          cat > RosterEditor/App.xaml.cs <<'EOF'
+          using System;
+          using System.IO;
+          using System.Windows;
+          using System.Windows.Input;
+          using NSC_ModManager.View;
+          using NSC_ModManager.ViewModel;
+
+          namespace NSC_ModManager
+          {
+              public class RelayCommand : ICommand
+              {
+                  private Action<object> execute;
+                  private Func<object, bool> canExecute;
+                  public event EventHandler CanExecuteChanged
+                  {
+                      add { CommandManager.RequerySuggested += value; }
+                      remove { CommandManager.RequerySuggested -= value; }
+                  }
+                  public RelayCommand(Action<object> execute, Func<object, bool> canExecute = null)
+                  { this.execute = execute; this.canExecute = canExecute; }
+                  public bool CanExecute(object parameter) { return canExecute == null || canExecute(parameter); }
+                  public void Execute(object parameter) { execute(parameter); }
+              }
+
+              public partial class App : Application
+              {
+                  protected override void OnStartup(StartupEventArgs e)
+                  {
+                      base.OnStartup(e);
+                      string gameRoot = e.Args.Length > 0 ? e.Args[0] : @"E:/NARUTO X BORUTO";
+                      string modFolder = e.Args.Length > 1 ? e.Args[1]
+                          : Path.Combine(Path.GetTempPath(), "nsc_mo2_projected_modmanager");
+                      Properties.Settings.Default.RootGameNSCFolder = gameRoot;
+                      Properties.Settings.Default.ModManagerFolder = modFolder;
+                      var vmType = typeof(TitleViewModel);
+                      var vm = (TitleViewModel)Activator.CreateInstance(vmType);
+                      vmType.GetMethod("RefreshModList").Invoke(vm, null);
+                      var win = new CharacterRosterEditorView(vm);
+                      win.ShowDialog();
+                      Shutdown();
+                  }
+              }
+          }
+          EOF
+          # Rename assembly, remove clickonce/install bits
+          sed -i 's#<AssemblyName>NSC_ModManager</AssemblyName>#<AssemblyName>CharacterRosterEditor</AssemblyName>#' RosterEditor/NSC-ModManager.csproj
+          sed -i 's#<Install>true</Install>#<Install>false</Install>#' RosterEditor/NSC-ModManager.csproj
+          sed -i 's#<BootstrapperEnabled>true</BootstrapperEnabled>#<BootstrapperEnabled>false</BootstrapperEnabled>#' RosterEditor/NSC-ModManager.csproj
+
+      - name: Restore
+        working-directory: src/RosterEditor
+        run: dotnet restore NSC-ModManager.csproj
+
+      - name: Build
+        working-directory: src/RosterEditor
+        run: dotnet build NSC-ModManager.csproj -c Release -p:DebugType=none -p:DebugSymbols=false --no-restore
+
+      - name: Upload editor
+        uses: actions/upload-artifact@v4
+        with:
+          name: CharacterRosterEditor
+          path: |
+            src/RosterEditor/bin/**/CharacterRosterEditor.exe
+            src/RosterEditor/bin/**/CharacterRosterEditor.dll
+            src/RosterEditor/bin/**/CharacterRosterEditor.runtimeconfig.json
+            src/RosterEditor/bin/**/CharacterRosterEditor.deps.json
