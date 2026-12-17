@@ -90,8 +90,8 @@ jobs:
                       string gameRoot = e.Args.Length > 0 ? e.Args[0] : @"E:/NARUTO X BORUTO";
                       string modFolder = e.Args.Length > 1 ? e.Args[1]
                           : Path.Combine(Path.GetTempPath(), "nsc_mo2_projected_modmanager");
-                      Properties.Settings.Default.RootGameNSCFolder = gameRoot;
-                      Properties.Settings.Default.ModManagerFolder = modFolder;
+                      NSC_ModManager.Properties.Settings.Default.RootGameNSCFolder = gameRoot;
+                      NSC_ModManager.Properties.Settings.Default.ModManagerFolder = modFolder;
                       var vmType = typeof(TitleViewModel);
                       var vm = (TitleViewModel)Activator.CreateInstance(vmType);
                       vmType.GetMethod("RefreshModList").Invoke(vm, null);
