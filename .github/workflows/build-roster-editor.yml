@@ -20,10 +20,10 @@ jobs:
         working-directory: src
         run: |
           mkdir -p RosterEditor
-          cp -r View ViewModel Model Properties Resources obj RosterEditor/ 2>/dev/null || true
+          cp -r View ViewModel Model Resources RosterEditor/
+          mkdir -p RosterEditor/Properties
+          cp Properties/Settings.settings Properties/Resources.resx RosterEditor/Properties/ 2>/dev/null || true
           cp App.xaml NSC-ModManager.csproj app.manifest white_MM.ico MinimumRecommendedRules.ruleset RosterEditor/ 2>/dev/null || true
-          cp XFBIN_LIB.dll RosterEditor/ 2>/dev/null || true
-          # Remove incompatible NUS3BANK editor
           rm -f RosterEditor/View/NUS3BANKView.xaml RosterEditor/View/NUS3BANKView.xaml.cs
           cat > RosterEditor/ViewModel/NUS3BANKViewModel.cs <<'EOF'
           namespace NSC_ModManager.ViewModel
@@ -38,7 +38,6 @@ jobs:
               }
           }
           EOF
-          # Standalone App.xaml: no StartupUri (we create window in OnStartup with VM)
           cat > RosterEditor/App.xaml <<'EOF'
           <Application x:Class="NSC_ModManager.App"
                        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -89,7 +88,7 @@ jobs:
                   protected override void OnStartup(StartupEventArgs e)
                   {
                       base.OnStartup(e);
-                      string gameRoot = e.Args.Length > 0 ? e.Args[0] : @"E:/NARUTO X BORUTO";
+                      string gameRoot = e.Args.Length > 0 ? e.Args[0] : @"E://NARUTO X BORUTO";
                       string modFolder = e.Args.Length > 1 ? e.Args[1]
                           : Path.Combine(Path.GetTempPath(), "nsc_mo2_projected_modmanager");
                       Properties.Settings.Default.RootGameNSCFolder = gameRoot;
@@ -104,10 +103,12 @@ jobs:
               }
           }
           EOF
-          # Rename assembly, remove clickonce/install bits
           sed -i 's#<AssemblyName>NSC_ModManager</AssemblyName>#<AssemblyName>CharacterRosterEditor</AssemblyName>#' RosterEditor/NSC-ModManager.csproj
           sed -i 's#<Install>true</Install>#<Install>false</Install>#' RosterEditor/NSC-ModManager.csproj
           sed -i 's#<BootstrapperEnabled>true</BootstrapperEnabled>#<BootstrapperEnabled>false</BootstrapperEnabled>#' RosterEditor/NSC-ModManager.csproj
+          # Remove stale generated files copied from repo
+          find RosterEditor -type d -name obj -exec rm -rf {} + 2>/dev/null || true
+          find RosterEditor -type d -name bin -exec rm -rf {} + 2>/dev/null || true
 
       - name: Restore
         working-directory: src/RosterEditor
